@@ -6,49 +6,39 @@
     <title>Rouge Singapore Payslip</title>
     <style>
         body {font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; padding: 30px;}
-        .container {max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 6px 25px rgba(0,0,0,0.15);}
-        .header {text-align: center; border-bottom: 3px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 30px;}
-        h1 {color: #1e3a8a; font-size: 28px; margin: 0;}
-        .company-name {font-size: 24px; font-weight: bold; color: #1e3a8a;}
-        .pay-period {text-align: center; font-size: 18px; color: #334155; margin: 15px 0; font-weight: 600;}
-        
-        .info-table {width: 100%; border-collapse: collapse; margin: 20px 0;}
-        .info-table td {padding: 10px 8px; border-bottom: 1px solid #ddd;}
-        .label {font-weight: bold; width: 180px; color: #444;}
+        .container {max-width: 950px; margin: auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 6px 25px rgba(0,0,0,0.15);}
+        .header {text-align: center; border-bottom: 4px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 30px;}
+        h1 {color: #1e3a8a; margin: 0; font-size: 30px;}
+        .company-name {font-size: 26px; font-weight: bold; color: #1e3a8a;}
+        .pay-period {text-align: center; font-size: 19px; font-weight: 600; color: #334155; margin: 15px 0;}
         
         table {width: 100%; border-collapse: collapse; margin: 15px 0;}
-        th, td {padding: 14px 12px; text-align: left; border-bottom: 1px solid #ddd;}
+        th, td {padding: 14px 12px; border-bottom: 1px solid #ddd;}
         th {background: #1e3a8a; color: white;}
-        
-        input[type="number"], input[type="text"] {width: 100%; border: none; background: transparent; font-size: 16px;}
+        input[type="number"], input[type="text"] {width: 100%; border: none; background: transparent; font-size: 16px; padding: 4px;}
         input[type="number"] {text-align: right;}
         
-        .result {background: #f0fdf4; border: 2px solid #166534; padding: 30px; margin-top: 30px; border-radius: 8px; text-align: center;}
-        .net-pay {font-size: 36px; font-weight: bold; color: #166534; margin: 10px 0;}
+        .result {background: #f0fdf4; border: 3px solid #166534; padding: 35px; margin-top: 30px; border-radius: 10px; text-align: center;}
+        .net-pay {font-size: 38px; font-weight: bold; color: #166534;}
         
-        button {background: #1e3a8a; color: white; padding: 14px 40px; font-size: 16px; border: none; border-radius: 6px; cursor: pointer; margin-top: 20px;}
-        button:hover {background: #172554;}
+        button {background: #1e3a8a; color: white; padding: 15px 40px; font-size: 17px; border: none; border-radius: 6px; cursor: pointer;}
+        .print-btn {background: #166534;}
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
         <div class="header">
             <div class="company-name">ROUGE SINGAPORE</div>
             <h1>PAYSLIP</h1>
             <div class="pay-period">Pay Period: <span id="displayPeriod">May 2026</span></div>
         </div>
 
-        <!-- Employee Info -->
-        <table class="info-table">
-            <tr><td class="label">Employee Name</td><td><input type="text" id="name" value="John Tan"></td></tr>
-            <tr><td class="label">Pay Period</td>
+        <table>
+            <tr><td><strong>Employee Name</strong></td><td><input type="text" id="name" value="John Tan"></td></tr>
+            <tr>
+                <td><strong>Pay Period</strong></td>
                 <td>
                     <select id="month" onchange="updatePeriod()">
-                        <option value="January">January</option>
-                        <option value="February">February</option>
-                        <option value="March">March</option>
-                        <option value="April">April</option>
                         <option value="May" selected>May</option>
                         <option value="June">June</option>
                         <option value="July">July</option>
@@ -58,139 +48,131 @@
                         <option value="November">November</option>
                         <option value="December">December</option>
                     </select>
-                    <input type="number" id="year" value="2026" onchange="updatePeriod()" style="width:80px;">
+                    <input type="number" id="year" value="2026" onchange="updatePeriod()" style="width:100px;">
                 </td>
             </tr>
         </table>
 
-        <!-- Earnings -->
+        <div class="section">
+            <h2>CPF Settings</h2>
+            <input type="checkbox" id="applyCPF" checked onchange="calculateAll()"> <strong>Apply CPF Contribution</strong><br><br>
+            
+            <select id="ageGroup" onchange="calculateAll()">
+                <option value="below55" selected>Below 55 years</option>
+                <option value="55-60">55 – 60 years</option>
+                <option value="60-65">60 – 65 years</option>
+                <option value="65-70">65 – 70 years</option>
+                <option value="above70">Above 70 years</option>
+            </select>
+        </div>
+
         <div class="section">
             <h2>Earnings</h2>
             <table>
                 <tr><th>Description</th><th>Details</th><th>Amount (SGD)</th></tr>
+                <tr><td>Monthly Basic Salary</td><td></td><td><input type="number" id="monthlySalary" value="4500" oninput="calculateAll()"></td></tr>
+                <tr><td>Weekday</td><td><input type="number" id="weekdayHours" value="120" oninput="calculateAll()"> hrs × <input type="number" id="weekdayRate" value="25" oninput="calculateAll()">/hr</td><td><span id="wdAmount">3000.00</span></td></tr>
+                <tr><td>Weekend</td><td><input type="number" id="weekendHours" value="20" oninput="calculateAll()"> hrs × <input type="number" id="weekendRate" value="35" oninput="calculateAll()">/hr</td><td><span id="weAmount">700.00</span></td></tr>
                 
-                <tr>
-                    <td>Monthly Basic Salary</td>
-                    <td></td>
-                    <td><input type="number" id="monthlySalary" value="4500" oninput="calculateAll()"></td>
-                </tr>
-
-                <tr>
-                    <td>Weekday</td>
-                    <td><input type="number" id="weekdayHours" value="120" oninput="calculateAll()"> hrs × 
-                        <input type="number" id="weekdayRate" value="25" oninput="calculateAll()">/hr</td>
-                    <td><span id="weekdayAmount">3000.00</span></td>
-                </tr>
-
-                <tr>
-                    <td>Weekend</td>
-                    <td><input type="number" id="weekendHours" value="20" oninput="calculateAll()"> hrs × 
-                        <input type="number" id="weekendRate" value="35" oninput="calculateAll()">/hr</td>
-                    <td><span id="weekendAmount">700.00</span></td>
-                </tr>
-
+                <!-- Public Holiday - Both Hourly and Daily -->
                 <tr>
                     <td>Public Holiday</td>
-                    <td><input type="number" id="phHours" value="0" oninput="calculateAll()"> hrs × 
-                        <input type="number" id="phRate" value="50" oninput="calculateAll()">/hr</td>
+                    <td>
+                        <input type="number" id="phHours" value="0" oninput="calculateAll()" style="width:80px;"> hrs × 
+                        <input type="number" id="phHourRate" value="50" oninput="calculateAll()" style="width:80px;"> /hr<br>
+                        <strong>OR</strong><br>
+                        <input type="number" id="phDays" value="0" oninput="calculateAll()" style="width:80px;"> days × 
+                        <input type="number" id="phDayRate" value="200" oninput="calculateAll()" style="width:80px;"> /day
+                    </td>
                     <td><span id="phAmount">0.00</span></td>
                 </tr>
-
-                <tr>
-                    <td>Overtime</td>
-                    <td><input type="number" id="otHours" value="0" oninput="calculateAll()"> hrs × 
-                        <input type="number" id="otRate" value="37.5" oninput="calculateAll()">/hr</td>
-                    <td><span id="otAmount">0.00</span></td>
-                </tr>
-
-                <tr>
-                    <td>Transport Incentive</td>
-                    <td></td>
-                    <td><input type="number" id="transport" value="0" oninput="calculateAll()"></td>
-                </tr>
-
-                <tr>
-                    <td>Commission / Bonus</td>
-                    <td></td>
-                    <td><input type="number" id="commission" value="0" oninput="calculateAll()"></td>
-                </tr>
-
-                <tr style="background:#f1f5f9; font-weight:bold; font-size:17px;">
-                    <td colspan="2">GROSS PAY</td>
+                
+                <tr><td>Overtime</td><td><input type="number" id="otHours" value="0" oninput="calculateAll()"> hrs × <input type="number" id="otRate" value="37.5" oninput="calculateAll()">/hr</td><td><span id="otAmount">0.00</span></td></tr>
+                <tr><td>Transport Incentive <small>(No CPF)</small></td><td></td><td><input type="number" id="transport" value="0" oninput="calculateAll()"></td></tr>
+                <tr><td>Commission / Bonus</td><td></td><td><input type="number" id="commission" value="0" oninput="calculateAll()"></td></tr>
+                
+                <tr style="background:#e0f2fe; font-weight:bold; font-size:18px;">
+                    <td colspan="2">TOTAL GROSS PAY</td>
                     <td><span id="gross">5200.00</span></td>
                 </tr>
             </table>
         </div>
 
-        <!-- Deductions -->
         <div class="section">
-            <h2>Deductions</h2>
+            <h2>CPF Contribution</h2>
             <table>
                 <tr><th>Description</th><th>Rate</th><th>Amount (SGD)</th></tr>
-                <tr><td>Employee CPF Contribution</td><td id="empRate">20%</td><td><span id="cpfEmp">900.00</span></td></tr>
+                <tr><td>Employee CPF</td><td id="empRate">20%</td><td><strong id="empCPF">900.00</strong></td></tr>
+                <tr><td>Employer CPF</td><td id="erRate">17%</td><td><strong id="erCPF">765.00</strong></td></tr>
             </table>
         </div>
 
-        <!-- Net Pay -->
         <div class="result">
-            <h2 style="color:#166534;">NET PAY FOR THE MONTH</h2>
+            <h2>NET PAY</h2>
             <div class="net-pay">SGD <span id="net">4300.00</span></div>
         </div>
 
         <center>
-            <button onclick="calculateAll()">Recalculate Payslip</button>
+            <button onclick="calculateAll()">Calculate Payslip</button>
+            <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
         </center>
     </div>
 
     <script>
         function updatePeriod() {
-            const month = document.getElementById('month').value;
-            const year = document.getElementById('year').value;
-            document.getElementById('displayPeriod').textContent = month + " " + year;
+            document.getElementById('displayPeriod').textContent = document.getElementById('month').value + " " + document.getElementById('year').value;
+        }
+
+        function getCPFRates(age) {
+            switch(age) {
+                case "below55": return {emp:20, er:17};
+                case "55-60": return {emp:18, er:16};
+                case "60-65": return {emp:12.5, er:12.5};
+                case "65-70": return {emp:7.5, er:9};
+                case "above70": return {emp:5, er:7.5};
+                default: return {emp:20, er:17};
+            }
         }
 
         function calculateAll() {
-            let gross = 0;
+            let cpfGross = 0;
+            let totalGross = 0;
 
-            // Monthly Basic
-            gross += parseFloat(document.getElementById('monthlySalary').value) || 0;
+            cpfGross += parseFloat(document.getElementById('monthlySalary').value) || 0;
+            cpfGross += (parseFloat(document.getElementById('weekdayHours').value) || 0) * (parseFloat(document.getElementById('weekdayRate').value) || 0);
+            cpfGross += (parseFloat(document.getElementById('weekendHours').value) || 0) * (parseFloat(document.getElementById('weekendRate').value) || 0);
+            cpfGross += (parseFloat(document.getElementById('otHours').value) || 0) * (parseFloat(document.getElementById('otRate').value) || 0);
+            cpfGross += parseFloat(document.getElementById('commission').value) || 0;
 
-            // Weekday
-            const wdH = parseFloat(document.getElementById('weekdayHours').value) || 0;
-            const wdR = parseFloat(document.getElementById('weekdayRate').value) || 0;
-            document.getElementById('weekdayAmount').textContent = (wdH * wdR).toFixed(2);
-            gross += wdH * wdR;
+            // Public Holiday - Both options supported
+            const phHours = parseFloat(document.getElementById('phHours').value) || 0;
+            const phHourRate = parseFloat(document.getElementById('phHourRate').value) || 0;
+            const phDays = parseFloat(document.getElementById('phDays').value) || 0;
+            const phDayRate = parseFloat(document.getElementById('phDayRate').value) || 0;
+            const phAmount = (phHours * phHourRate) + (phDays * phDayRate);
+            document.getElementById('phAmount').textContent = phAmount.toFixed(2);
+            cpfGross += phAmount;
 
-            // Weekend
-            const weH = parseFloat(document.getElementById('weekendHours').value) || 0;
-            const weR = parseFloat(document.getElementById('weekendRate').value) || 0;
-            document.getElementById('weekendAmount').textContent = (weH * weR).toFixed(2);
-            gross += weH * weR;
+            totalGross = cpfGross + (parseFloat(document.getElementById('transport').value) || 0);
 
-            // Public Holiday
-            const phH = parseFloat(document.getElementById('phHours').value) || 0;
-            const phR = parseFloat(document.getElementById('phRate').value) || 0;
-            document.getElementById('phAmount').textContent = (phH * phR).toFixed(2);
-            gross += phH * phR;
+            const applyCPF = document.getElementById('applyCPF').checked;
+            let empCPF = 0, erCPF = 0;
+            if (applyCPF) {
+                const rates = getCPFRates(document.getElementById('ageGroup').value);
+                empCPF = cpfGross * (rates.emp / 100);
+                erCPF = cpfGross * (rates.er / 100);
+            }
 
-            // Overtime
-            const otH = parseFloat(document.getElementById('otHours').value) || 0;
-            const otR = parseFloat(document.getElementById('otRate').value) || 0;
-            document.getElementById('otAmount').textContent = (otH * otR).toFixed(2);
-            gross += otH * otR;
+            document.getElementById('wdAmount').textContent = ((parseFloat(document.getElementById('weekdayHours').value)||0) * (parseFloat(document.getElementById('weekdayRate').value)||0)).toFixed(2);
+            document.getElementById('weAmount').textContent = ((parseFloat(document.getElementById('weekendHours').value)||0) * (parseFloat(document.getElementById('weekendRate').value)||0)).toFixed(2);
+            document.getElementById('otAmount').textContent = ((parseFloat(document.getElementById('otHours').value)||0) * (parseFloat(document.getElementById('otRate').value)||0)).toFixed(2);
 
-            // Transport Incentive
-            gross += parseFloat(document.getElementById('transport').value) || 0;
-
-            // Commission
-            gross += parseFloat(document.getElementById('commission').value) || 0;
-
-            // CPF
-            const cpfEmployee = gross * 0.20;
-
-            document.getElementById('gross').textContent = gross.toFixed(2);
-            document.getElementById('cpfEmp').textContent = cpfEmployee.toFixed(2);
-            document.getElementById('net').textContent = (gross - cpfEmployee).toFixed(2);
+            document.getElementById('gross').textContent = totalGross.toFixed(2);
+            document.getElementById('empRate').textContent = applyCPF ? getCPFRates(document.getElementById('ageGroup').value).emp + "%" : "0%";
+            document.getElementById('erRate').textContent = applyCPF ? getCPFRates(document.getElementById('ageGroup').value).er + "%" : "0%";
+            document.getElementById('empCPF').textContent = empCPF.toFixed(2);
+            document.getElementById('erCPF').textContent = erCPF.toFixed(2);
+            document.getElementById('net').textContent = (totalGross - empCPF).toFixed(2);
         }
 
         window.onload = () => {
